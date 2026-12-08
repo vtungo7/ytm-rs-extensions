@@ -1,0 +1,280 @@
+{
+  "id": "aura.eclipse.tigro",
+  "name": "Aura Eclipse · Nuvola",
+  "version": "6.0.7",
+  "versionCode": 613,
+  "apiVersion": 1,
+  "minAppVersion": "2.1.0",
+  "author": "kekkox88",
+  "description": "Aura Eclipse · Nuvola ☁️ — 3-in-1 MySpoti audio extension!\n🐯 TIGRO: fast FLAC & Hi-Res (default).\n🐳 WHALE: rare tracks; MP3/AAC rescue after HQ search.\n🐦 COLIBRÌ: data-saving MP3 streaming.\n☁️ NUVOLA: automatic smart coordinator.\n🌞 SOLE: legacy mode in Maintenance.\n🔐 VAULT: manage Qobuz, Tidal and Deezer accounts.",
+  "category": "tools",
+  "tags": [
+    "audio",
+    "flac",
+    "lossless",
+    "music",
+    "speed"
+  ],
+  "replaces": [
+    "community.monoflac"
+  ],
+  "actions": [
+    {
+      "name": "audio.source",
+      "why": "Find compatible audio across enabled providers."
+    },
+    {
+      "name": "download.source",
+      "why": "Provide compatible audio streams for downloads."
+    },
+    {
+      "name": "network",
+      "hosts": [
+        "*.akamaized.net",
+        "*.audio.tidal.com",
+        "*.qobuz.com",
+        "*.saavncdn.com",
+        "*.ultramax.vip",
+        "*.vercel.app",
+        "api.arcod.xyz",
+        "api.deezer.com",
+        "api.tidal.com",
+        "api.zarz.moe",
+        "arcod.xyz",
+        "auth.tidal.com",
+        "bitchord-hires-addon.de.deplexo.com",
+        "deezer.rickyaddons.dpdns.org",
+        "eclipse.ultramax.vip",
+        "music-api.gdstudio.xyz",
+        "music.163.com",
+        "openapi.tidal.com",
+        "song.link",
+        "streaming-qobuz-std.akamaized.net",
+        "tidal.com",
+        "www.jiosaavn.com",
+        "www.qobuz.com"
+      ],
+      "why": "Connect to configured audio providers and authorized media endpoints."
+    },
+    {
+      "name": "webview.auth",
+      "why": "Open provider verification only when required."
+    },
+    {
+      "name": "storage",
+      "why": "Remember sessions, cache, and account-pool status."
+    },
+    {
+      "name": "settings.page",
+      "why": "Configure audio engines, personal pools, and logging."
+    },
+    {
+      "name": "notify",
+      "why": "Display verification results and relevant notices."
+    },
+    {
+      "name": "webview.page",
+      "why": "Open the private Vault account manager."
+    },
+    {
+      "name": "playback.events",
+      "why": "Schedule account verification around playback."
+    }
+  ],
+  "media": {
+    "hosts": [
+      "*.akamaized.net",
+      "*.audio.tidal.com",
+      "*.jiosaavn.com",
+      "*.music.126.net",
+      "*.music.163.com",
+      "*.saavncdn.com",
+      "*.ultramax.vip",
+      "api.arcod.xyz",
+      "arcod.xyz",
+      "music-api.gdstudio.xyz",
+      "music.163.com",
+      "streaming-qobuz-std.akamaized.net",
+      "deezer.rickyaddons.dpdns.org",
+      "bitchord-hires-addon.de.deplexo.com",
+      "*.dzcdn.net"
+    ]
+  },
+  "settings": [
+    {
+      "key": "strictLosslessStream",
+      "type": "toggle",
+      "label": "🎯 Strict FLAC-Only Streaming (YT Music Fallback)",
+      "description": "Default ON. Live playback only returns verified lossless FLAC streams and skips MP3/AAC fallback so YT Music plays its native stream when no FLAC exists.",
+      "default": true
+    },
+    {
+      "key": "tigroHQ",
+      "type": "toggle",
+      "label": "🐯 TIGRO · HQ Fast",
+      "description": "Default ON. Fast FLAC/Hi-Res for everyday listening.",
+      "default": true
+    },
+    {
+      "key": "splashWhale",
+      "type": "toggle",
+      "label": "🐳 WHALE · Rare Rescue",
+      "description": "Optional. For rare tracks, edits and remixes: HQ first, then lossy rescue.",
+      "default": false
+    },
+    {
+      "key": "colibriEco",
+      "type": "toggle",
+      "label": "🐦 COLIBRÌ · Eco Stream",
+      "description": "Optional. MP3/AAC to reduce mobile data use.",
+      "default": false
+    },
+    {
+      "key": "autoVerify",
+      "type": "toggle",
+      "label": "🔐 Automatic Session Verification",
+      "description": "Restore provider sessions automatically when possible.",
+      "default": true
+    },
+    {
+      "key": "verify_all",
+      "type": "button",
+      "label": "🔐 Check Sessions",
+      "description": "Check provider session status manually."
+    },
+    {
+      "key": "forceVerify",
+      "type": "button",
+      "label": "🔐 Recheck Sessions",
+      "description": "Retry provider session verification."
+    },
+    {
+      "key": "soleLegacyCore",
+      "type": "toggle",
+      "label": "🌞 SOLE · Legacy Core (Maintenance)",
+      "description": "OFF: use Nuvola. ON: bypass parallel host races and use the classic sequential coordinator. Applies to the next audio request.",
+      "default": false
+    },
+    {
+      "key": "clearCache",
+      "type": "button",
+      "label": "🛠️ Clear Cache & Cooldowns",
+      "description": "Clear matching caches and provider cooldowns; keep saved accounts. Use after expired stream links."
+    },
+    {
+      "key": "forget",
+      "type": "button",
+      "label": "🛠️ Reset Provider Sessions",
+      "description": "Clear provider sessions for fresh verification; personal account settings remain saved."
+    },
+    {
+      "key": "qobuzPersonalToken1",
+      "type": "secret",
+      "label": "🔐 Personal Qobuz Pool · Slot 1 · Access Token",
+      "description": "Private account credential. View it in the Vault; never share it."
+    },
+    {
+      "key": "qobuzPersonalAppId1",
+      "type": "secret",
+      "label": "🔐 Personal Qobuz Pool · Slot 1 · App ID",
+      "description": "Private account credential. View it in the Vault; never share it."
+    },
+    {
+      "key": "qobuzPersonalAppSecret1",
+      "type": "secret",
+      "label": "🔐 Personal Qobuz Pool · Slot 1 · App Secret",
+      "description": "Private account credential. View it in the Vault; never share it."
+    },
+    {
+      "key": "qobuzPersonalToken2",
+      "type": "secret",
+      "label": "🔐 Personal Qobuz Pool · Slot 2 · Access Token",
+      "description": "Private account credential. View it in the Vault; never share it."
+    },
+    {
+      "key": "qobuzPersonalAppId2",
+      "type": "secret",
+      "label": "🔐 Personal Qobuz Pool · Slot 2 · App ID",
+      "description": "Private account credential. View it in the Vault; never share it."
+    },
+    {
+      "key": "qobuzPersonalAppSecret2",
+      "type": "secret",
+      "label": "🔐 Personal Qobuz Pool · Slot 2 · App Secret",
+      "description": "Private account credential. View it in the Vault; never share it."
+    },
+    {
+      "key": "qobuzPersonalToken3",
+      "type": "secret",
+      "label": "🔐 Personal Qobuz Pool · Slot 3 · Access Token",
+      "description": "Private account credential. View it in the Vault; never share it."
+    },
+    {
+      "key": "qobuzPersonalAppId3",
+      "type": "secret",
+      "label": "🔐 Personal Qobuz Pool · Slot 3 · App ID",
+      "description": "Private account credential. View it in the Vault; never share it."
+    },
+    {
+      "key": "qobuzPersonalAppSecret3",
+      "type": "secret",
+      "label": "🔐 Personal Qobuz Pool · Slot 3 · App Secret",
+      "description": "Private account credential. View it in the Vault; never share it."
+    },
+    {
+      "key": "eclipseUrl",
+      "type": "secret",
+      "label": "🔐 Personal Deezer Pool · Slot 1 · Manifest URL",
+      "description": "Your private HTTPS Eclipse manifest link (not your ARL cookie). Keep it confidential."
+    },
+    {
+      "key": "eclipseUrl2",
+      "type": "secret",
+      "label": "🔐 Personal Deezer Pool · Slot 2 · Manifest URL",
+      "description": "Your private HTTPS Eclipse manifest link (not your ARL cookie). Keep it confidential."
+    },
+    {
+      "key": "eclipseUrl3",
+      "type": "secret",
+      "label": "🔐 Personal Deezer Pool · Slot 3 · Manifest URL",
+      "description": "Your private HTTPS Eclipse manifest link (not your ARL cookie). Keep it confidential."
+    },
+    {
+      "key": "devLogs",
+      "type": "toggle",
+      "label": "📋 Advanced Logging",
+      "description": "Enable detailed diagnostic logs. OFF by default; MySpoti basic logs remain available.",
+      "default": false
+    },
+    {
+      "key": "resetQobuzCooldown",
+      "type": "button",
+      "label": "🛠️ Reset Qobuz Cooldowns",
+      "description": "Clear temporary Qobuz account waiting periods without deleting credentials."
+    },
+    {
+      "key": "mauroTidalPool433",
+      "type": "secret",
+      "label": "🔐 Tidal · Refresh Pool",
+      "description": "Single Tidal pool setting for authorized catalog access. Inspect in Vault.",
+      "default": "eyJraWQiOiJoUzFKYTdVMCIsImFsZyI6IkVTNTEyIn0.eyJ0eXBlIjoibzJfcmVmcmVzaCIsInVpZCI6MjA5NjYxNjU5LCJzY29wZSI6InJfdXNyIHdfdXNyIiwiY2lkIjoxMzMxOSwic1ZlciI6MCwiZ1ZlciI6MCwiaXNzIjoiaHR0cHM6Ly9hdXRoLnRpZGFsLmNvbS92MSJ9.AZGXuEM5TPpvtGym0CtLnxW6mNqLlPn8v9RCAposr033ZGktC8Rh7lGwB8ZRhMHMApzKtxF1f-XVu9YpPw2im0cjAIwxAiitVhG1YVS0qr-pVvhyZKu3WrpUYMeUCN1g2xGbQrE5MQ4qZbyGGypIZMEhplFcobh9r0lXlv9WbRAYAncB,eyJraWQiOiJoUzFKYTdVMCIsImFsZyI6IkVTNTEyIn0.eyJ0eXBlIjoibzJfcmVmcmVzaCIsInVpZCI6MjA5NjczODA5LCJzY29wZSI6InJfdXNyIHdfdXNyIiwiY2lkIjoxMzMxOSwic1ZlciI6MCwiZ1ZlciI6MCwiaXNzIjoiaHR0cHM6Ly9hdXRoLnRpZGFsLmNvbS92MSJ9.ADmY_vLxgjvaXF8mJKHdlfMmvt9SDye9-WOfsbXEPgoQB9fLP86jKkdTqnsJlO7UDvTR5CMIhKv_wFoWfmZJ1FgUABikqjQoAiNl-l0n7UuEqY_riwlnZvjSmOrpZ6L_0W-eGSbEDJngB9UDun0JYaNywPE4OAnp5mLaj3HL1nN92A8e"
+    },
+    {
+      "key": "mauroTidalProbe433",
+      "type": "button",
+      "label": "🛠️ Test Tidal Pool",
+      "description": "Check refresh pool status without logging credentials."
+    }
+  ],
+  "welcome": {
+    "message": "🐯🐳🐦☁️ Welcome to Aura Eclipse · Nuvola!\nThree audio engines. One smart coordinator.",
+    "steps": [
+      "🐯 TIGRO is ON by default for fast FLAC/Hi-Res. You do not need all 3 engines enabled.",
+      "🐳 Enable WHALE for rare tracks, edits and remixes: HQ first, then MP3/AAC.",
+      "🐦 Enable COLIBRÌ for lower-data MP3/AAC playback.",
+      "☁️ NUVOLA is built in. If needed, enable 🌞 SOLE in Maintenance for the legacy coordinator.",
+      "🔐 Manage accounts in Vault; automatic session checks are enabled. Advanced logs are OFF."
+    ]
+  },
+  "changelog": "What's New · 6.0.7 ☁️\n🚀 Faster audio discovery with NUVOLA coordination.\n🐯 TIGRO: optimized FLAC/Hi-Res searches.\n🐳 WHALE: refined HQ-to-MP3/AAC rescue for rare tracks.\n🐦 COLIBRÌ: improved compressed-audio fallback order.\n🌊 Tidal: multi-token refresh pool and automatic session checks.\n🔐 Vault: account management and diagnostics.\n⚙️ Refined source fallback, timeouts and reliability.\n📖 Setup, engine priorities and Tidal pool guide: README on GitHub."
+}

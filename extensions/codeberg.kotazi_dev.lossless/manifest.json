@@ -1,0 +1,142 @@
+{
+  "id": "codeberg.kotazi_dev.lossless",
+  "name": "Stream & Download Mornye Integration",
+  "version": "2.0.6",
+  "versionCode": 30,
+  "apiVersion": 1,
+  "author": "Extension maintainers",
+  "description": "Unofficial, not affiliated with Mornye. FLAC downloads and live playback from Tidal, Qobuz and Deezer through Mornye. Updated Myspoti hosts reuse a working source, fall back when needed and support encrypted Deezer files. Settings: Mornye pairing and quality.",
+  "category": "tools",
+  "tags": [
+    "mornye",
+    "downloads",
+    "flac",
+    "offline",
+    "tidal",
+    "qobuz",
+    "deezer",
+    "streaming"
+  ],
+  "changelog": "Streaming keeps time for a fallback when the preferred source is slow or fails. Live source lanes skip download-only release searches and can use Tidal AAC when lossless is unavailable. Legacy streaming respects Hi-Res and title-based recording recovery. Matching requires the main artist, not just a shared guest. Long ticket blocks survive runtime reloads; Deezer file transforms use the served media identity. Automatic connection and recovery remain available without pressing Connect.",
+  "actions": [
+    {
+      "name": "audio.source",
+      "why": "Plays matching audio live, with provider-supplied file transforms"
+    },
+    {
+      "name": "download.source",
+      "why": "Finds the FLAC file of a song and hands it to Myspoti"
+    },
+    {
+      "name": "network",
+      "hosts": [
+        "api.zarz.moe",
+        "tidal.com",
+        "www.tidal.com",
+        "www.qobuz.com",
+        "api.deezer.com"
+      ],
+      "why": "Finds matching audio on Tidal, Qobuz and Deezer through Mornye"
+    },
+    {
+      "name": "storage",
+      "why": "Keeps the source sessions and the addresses it already resolved"
+    },
+    {
+      "name": "settings.page",
+      "why": "Connect and disconnect Mornye, choose the streaming and download quality"
+    },
+    {
+      "name": "notify",
+      "why": "Says when a source must be verified again or is down"
+    },
+    {
+      "name": "webview.page",
+      "why": "Shows the state of each source and opens its verification"
+    },
+    {
+      "name": "webview.auth",
+      "why": "Opens the source sign-in page and returns its callback"
+    }
+  ],
+  "settings": [
+    {
+      "key": "stream_quality",
+      "type": "choice",
+      "label": "Streaming quality",
+      "description": "Quality asked for live playback (streaming) through Mornye.",
+      "options": ["FLAC 16-bit (CD)", "Hi-Res (24-bit, when available)"],
+      "default": "FLAC 16-bit (CD)",
+      "section": "playback",
+      "role": "quality"
+    },
+    {
+      "key": "download_quality",
+      "type": "choice",
+      "label": "Download quality",
+      "description": "Quality asked for downloads through Mornye.",
+      "options": ["Hi-Res (24-bit)", "FLAC 16-bit (CD)", "Reduced (AAC/MP3)"],
+      "default": "FLAC 16-bit (CD)",
+      "section": "downloads",
+      "role": "quality"
+    },
+    {
+      "key": "strict_lossless_stream",
+      "type": "toggle",
+      "label": "Strict FLAC-only streaming",
+      "description": "Only return verified lossless FLAC streams during live playback (skips Tidal AAC lossy fallback so player falls back to YouTube Music when no FLAC is found).",
+      "default": true,
+      "section": "playback"
+    },
+    {
+      "key": "pair_mornye",
+      "type": "button",
+      "label": "Connect Mornye / Resume",
+      "description": "No personal account needed. Connects Tidal & Qobuz automatically (or logs a browser verification URL in Recent activity & ytm-rs.log when WebView auth is unavailable).",
+      "section": "downloads"
+    },
+    {
+      "key": "pair_tidal",
+      "type": "button",
+      "label": "Connect Tidal / Show Auth URL",
+      "description": "Requests or reprints the Tidal verification URL in Recent activity & ytm-rs.log.",
+      "section": "downloads"
+    },
+    {
+      "key": "pair_qobuz",
+      "type": "button",
+      "label": "Connect Qobuz / Show Auth URL",
+      "description": "Requests or reprints the Qobuz verification URL in Recent activity & ytm-rs.log.",
+      "section": "downloads"
+    },
+    {
+      "key": "verify_link",
+      "type": "text",
+      "label": "Manual Verification Link (spotiflac://...)",
+      "description": "Desktop fallback: open the https://api.zarz.moe/v2/challenge?... URL from Recent activity / ytm-rs.log in your browser, solve verification, copy the spotiflac://session-grant?... link, paste here and press Enter (or click Confirm Pasted Link).",
+      "default": "",
+      "section": "downloads"
+    },
+    {
+      "key": "verify_link_btn",
+      "type": "button",
+      "label": "Confirm Pasted Link",
+      "description": "Exchanges the spotiflac://... link pasted in Manual Verification Link.",
+      "section": "downloads"
+    },
+    {
+      "key": "forget_sources",
+      "type": "button",
+      "label": "Disconnect Mornye",
+      "description": "Forgets this extension's Mornye connection.",
+      "section": "downloads"
+    }
+  ],
+  "welcome": {
+    "message": "Playback and downloads through Mornye, with no personal account on the music services.",
+    "steps": [
+      "The connection starts by itself. Finish any check that is shown.",
+      "To resume: Settings \u2192 Extensions \u2192 Stream & Download Mornye Integration \u2192 Connect Mornye / Resume."
+    ]
+  }
+}

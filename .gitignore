@@ -1,0 +1,5 @@
+.DS_Store
+Thumbs.db
+*.tmp
+storage.json
+webview/
