@@ -365,9 +365,10 @@ function serveStreamNow(track) {
   // would fail the same way.
   var hit = key ? streamCache[key] : null;
   if (hit && Date.now() - hit.at < STREAM_CACHE_MS) log((t.title || '?') + ': asked again, resolving a fresh address (' + hit.provider + ' refused)');
+  var strict = (t && typeof t.allowLossyFallback === 'boolean') ? !t.allowLossyFallback : strictLosslessStreamEnabled();
   try {
-    var file = resolveStream(t, quality);
-    if (file && strictLosslessStreamEnabled() && file.format !== 'flac' && file.format !== 'dash-flac') {
+    var file = resolveStream(t, quality, strict);
+    if (file && strict && file.format !== 'flac' && file.format !== 'dash-flac') {
       log((t.title || '?') + ': skipped non-FLAC stream (' + (file.format || 'unknown') + ') so YT Music fallback can handle it');
       file = null;
     }
@@ -2185,9 +2186,9 @@ function isLosslessFile(file) {
   return !!(file && (file.format === 'flac' || file.format === 'dash-flac'));
 }
 
-function resolveStream(track, quality) {
+function resolveStream(track, quality, strictOverride) {
   var want = quality || settingQuality('stream_quality', 'cd');
-  var strict = strictLosslessStreamEnabled();
+  var strict = (typeof strictOverride === 'boolean') ? strictOverride : strictLosslessStreamEnabled();
   var verified = verifiedStream(track, want);
   if (verified && (!strict || isLosslessFile(verified))) return verified;
   if (getSession('deezer') && timeLeft() > 4000) {
@@ -2238,6 +2239,7 @@ function streamAnswer(file, track) {
     out.codec = file.format === 'm4a' ? 'aac' : file.format === 'mp3' ? 'mp3' : 'flac';
     if (file.bitDepth >= 8 && file.bitDepth <= 32 && out.codec === 'flac') out.bitDepth = file.bitDepth;
     if (file.sampleRate >= 8000 && file.sampleRate <= 768000) out.sampleRate = file.sampleRate;
+    if (file.bitrateKbps || file.kbps) out.bitrateKbps = file.bitrateKbps || file.kbps;
   }
   if (hostHas('audio.expires')) {
     // The address's own end when it shows one (30 s margin), else a prudent STREAM_CACHE_MS.

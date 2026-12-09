@@ -1,8 +1,8 @@
 {
   "id": "audio.lossless.flac",
   "name": "Lossless FLAC",
-  "version": "1.1.0",
-  "versionCode": 2,
+  "version": "1.1.1",
+  "versionCode": 3,
   "apiVersion": 1,
   "author": "Lossless Audio",
   "description": "Streaming e download audio lossless per Myspoti: riproduzione immediata FLAC Hi-Res 24-bit e CD 16-bit senza chiavi (NetEase Lossless + Monochrome v2.10), JioSaavn 320 kbps AAC, QQ Music, YouTube Music InnerTube, login personale Tidal OAuth2 PKCE, Qobuz Direct, Deezer, Amazon Music e Cloud Pool opzionale.",

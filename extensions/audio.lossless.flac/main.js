@@ -1573,7 +1573,9 @@
     if (media.format === 'flac' || media.format === 'dash-flac') {
       return (media.bitDepth && media.bitDepth > 16) || (media.sampleRate && media.sampleRate > 48000) ? 3 : 2;
     }
-    return 1;
+    var br = Math.min(Number(media.kbps || 0), 640) / 1000;
+    var codecBonus = media.format === 'm4a' ? 0.2 : (media.format === 'mp3' ? 0.1 : 0);
+    return 1 + codecBonus + br;
   }
 
   function describeMediaSource(media) {
@@ -1632,6 +1634,7 @@
             : 'flac';
       if (out.codec === 'flac' && media.bitDepth >= 8 && media.bitDepth <= 32) out.bitDepth = media.bitDepth;
       if (media.sampleRate >= 8000 && media.sampleRate <= 768000) out.sampleRate = media.sampleRate;
+      if (media.kbps > 0) out.bitrateKbps = Math.round(media.kbps);
     }
 
     if (hostHas('audio.expires')) {
@@ -3642,12 +3645,12 @@
     } catch (e) {}
   }
 
-  function resolveAudioCandidates(rawTrack, wantTier, forDownload, maxCount, skipCode, traceOut) {
+  function resolveAudioCandidates(rawTrack, wantTier, forDownload, maxCount, skipCode, traceOut, allowLossyOverride) {
     var track = normalizeTrackInput(rawTrack);
     if (!track.title) return [];
 
     var order = effectiveAudioOrder();
-    var strictLosslessStream = !forDownload && settingBool('strict_lossless_stream', true);
+    var strictLosslessStream = !forDownload && (typeof allowLossyOverride === 'boolean' ? !allowLossyOverride : settingBool('strict_lossless_stream', true));
     var wantLossless = strictLosslessStream || (wantTier !== 'HIGH' && wantTier !== 'small');
     var results = [];
     var fallbackLossy = [];
@@ -3660,6 +3663,10 @@
       var code = order[i];
       var fn = AUDIO_DISPATCH[code];
       if (!fn) continue;
+      if (!forDownload && code === 'youtube') {
+        if (traceOut) traceOut.push(code + ':skip-yt');
+        continue;
+      }
       if (strictLosslessStream && (code === 'jiosaavn' || code === 'youtube')) {
         if (traceOut) traceOut.push(code + ':skip-lossy');
         continue;
@@ -3725,9 +3732,10 @@
       var track = normalizeTrackInput(input);
       if (!track.title) return null;
 
+      var hostAllowLossy = (input && typeof input.allowLossyFallback === 'boolean') ? input.allowLossyFallback : null;
       var wantTier = settingStr('preferred_quality', 'HI_RES_LOSSLESS');
       var trackKey = track.id || track.uri || (track.artist + '::' + track.title);
-      var cacheKey = trackKey + '::' + wantTier;
+      var cacheKey = trackKey + '::' + wantTier + (hostAllowLossy === true ? '::hq' : (hostAllowLossy === false ? '::strict' : ''));
 
       if (isAhead) {
         var cached = memStreamCache[cacheKey];
@@ -3752,9 +3760,10 @@
       }
 
       var trace = [];
-      var candidates = resolveAudioCandidates(track, wantTier, false, 1, skipCode, trace);
+      var candidates = resolveAudioCandidates(track, wantTier, false, 1, skipCode, trace, hostAllowLossy);
       var media = candidates[0];
-      if (media && settingBool('strict_lossless_stream', true) && media.format !== 'flac' && media.format !== 'dash-flac') {
+      var effectiveStrict = hostAllowLossy !== null ? !hostAllowLossy : settingBool('strict_lossless_stream', true);
+      if (media && effectiveStrict && media.format !== 'flac' && media.format !== 'dash-flac') {
         trace.push((media._code || 'ext') + ':reject-' + String(media.format || 'lossy'));
         media = null;
       }

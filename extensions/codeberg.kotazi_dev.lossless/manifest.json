@@ -1,8 +1,8 @@
 {
   "id": "codeberg.kotazi_dev.lossless",
   "name": "Stream & Download Mornye Integration",
-  "version": "2.0.6",
-  "versionCode": 30,
+  "version": "2.0.7",
+  "versionCode": 31,
   "apiVersion": 1,
   "author": "Extension maintainers",
   "description": "Unofficial, not affiliated with Mornye. FLAC downloads and live playback from Tidal, Qobuz and Deezer through Mornye. Updated Myspoti hosts reuse a working source, fall back when needed and support encrypted Deezer files. Settings: Mornye pairing and quality.",

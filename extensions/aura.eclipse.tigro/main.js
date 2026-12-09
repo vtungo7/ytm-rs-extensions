@@ -4608,6 +4608,9 @@ return {
     var out={source:providerName+' · '+(fmt==='mp3'?'MP3':fmt==='aac'||fmt==='m4a'?'AAC':'FLAC dichiarato'),provider:providerName,expiresInMs:(f.url?3000:KEEP_MS)};
     if (f.url){out.url=f.url;out.mimeType=fmt==='mp3'?'audio/mpeg':fmt==='aac'||fmt==='m4a'?'audio/mp4':'audio/flac';}
     else {out.manifest=f.manifest;out.mimeType=f.mimeType||'audio/mp4';if(f.codec)out.codec=f.codec;}
+    if (fmt==='mp3'||fmt==='aac'||fmt==='m4a'||fmt==='flac'||fmt==='dash-flac') out.codec=fmt==='mp3'?'mp3':(fmt==='aac'||fmt==='m4a')?'aac':'flac';
+    if (f.sampleRate >= 8000 && f.sampleRate <= 768000) out.sampleRate = f.sampleRate;
+    if (f.kbps || f.bitrateKbps || f.bitrate) out.bitrateKbps = f.kbps || f.bitrateKbps || f.bitrate;
     return out;
   }
   // RESCUE435: short-lived per-track metadata/descriptor fallback. Never persist signed URLs.
@@ -4736,7 +4739,8 @@ return {
     key += '|whale:' + (toggle('splashWhale',false)?'1':'0');
     key += '|colibri:' + (toggle('colibriEco',false)?'1':'0');
     key += '|tigro:' + (toggle('tigroHQ',true)?'1':'0');
-    key += '|strict:' + (toggle('strictLosslessStream',true)?'1':'0');
+    var hostAllowLossy = (track && typeof track.allowLossyFallback === 'boolean') ? track.allowLossyFallback : null;
+    key += '|strict:' + (hostAllowLossy !== null ? (!hostAllowLossy ? '1' : '0') : (toggle('strictLosslessStream',true)?'1':'0'));
     key += '|relay319:' + ['arcod'].map(function(x){return toggle('relay319_'+x,false)?'1':'0';}).join('');
     key += '|sources:' + ['sourceNetEase','sourceQobuzLast','sourceQobuzAura','sourceTidalAura','sourceQobuzPersonal','sourceDeezer','sourceJioSaavn'].map(function(x){return toggle(x,true)?'1':'0';}).join('');
     if ((++audioCacheCalls % 32) === 0 || Object.keys(kept).length > 300) pruneAudioCache(t0);
@@ -4763,7 +4767,7 @@ return {
     var cloud361Enabled = true;
     if (cloud361Enabled) cloud364State.misses++;
     var cloud348Enabled = !cloud361Enabled && false;
-    var strictLossless = toggle('strictLosslessStream', true);
+    var strictLossless = hostAllowLossy !== null ? !hostAllowLossy : toggle('strictLosslessStream', true);
     var zooMode = strictLossless ? 'TIGRO' : (toggle('colibriEco',false) ? 'COLIBRI' : (toggle('splashWhale',false) ? 'WHALE' : 'TIGRO'));
     if (cloud348Enabled) AURA_DEV_WRITE('[CLOUD348] begin engine='+zooMode+' cache=miss; source-priority=legacy; mode=shadow');
     AURA_DEV_WRITE('[ZOO283] modalita='+zooMode+'; strictLossless='+strictLossless+'; toggleTigro='+toggle('tigroHQ',true)+'; selezione motore=Colibri se attivo, altrimenti Whale se attivo, altrimenti Tigro');
@@ -4782,7 +4786,7 @@ return {
       if(raced.supported){
         // Whale alone may descend to compressed sources, but only after the
         // HQ race has returned empty and there is enough time before Spotify.
-        if(!raced.out && !strictLossless && zooMode==='WHALE' && Date.now()-t0<4900){
+        if(!raced.out && !strictLossless && (zooMode==='WHALE' || hostAllowLossy===true) && Date.now()-t0<4900){
           AURA_DEV_WRITE('[WHALE427] lossy-race admitted elapsed_ms='+(Date.now()-t0)+' window_ms=6500 nominal_ms=10000');
           try{
             raced.out=myspoti.sources.race('audio-source',track,['eco_netease','eco_jio','eco_ricky']);
@@ -4842,6 +4846,7 @@ return {
       out.codec = found.format === 'mp3' ? 'mp3' : (found.format === 'm4a'||found.format === 'aac') ? 'aac' : 'flac';
       if (out.codec === 'flac' && found.bitDepth >= 8 && found.bitDepth <= 32) out.bitDepth = found.bitDepth;
       if (found.sampleRate >= 8000 && found.sampleRate <= 768000) out.sampleRate = found.sampleRate;
+      if (found.kbps || found.bitrateKbps || found.bitrate) out.bitrateKbps = found.kbps || found.bitrateKbps || found.bitrate;
     }
     if (found.duration) out.durationMs = found.duration;
     if (key && !out.url) kept[key] = { at: Date.now(), out: out }; // 422: only manifest descriptors
