@@ -4768,7 +4768,11 @@ return {
     if (cloud361Enabled) cloud364State.misses++;
     var cloud348Enabled = !cloud361Enabled && false;
     var strictLossless = hostAllowLossy !== null ? !hostAllowLossy : toggle('strictLosslessStream', true);
-    var zooMode = strictLossless ? 'TIGRO' : (toggle('colibriEco',false) ? 'COLIBRI' : (toggle('splashWhale',false) ? 'WHALE' : 'TIGRO'));
+    // When host allows HQ lossy fallback on miss, keep TIGRO HQ FLAC search first so
+    // optional colibriEco / splashWhale toggles do not skip Qobuz/Tidal FLAC search.
+    var zooMode = (strictLossless || (hostAllowLossy === true && toggle('tigroHQ', true)))
+      ? 'TIGRO'
+      : (toggle('colibriEco',false) ? 'COLIBRI' : (toggle('splashWhale',false) ? 'WHALE' : 'TIGRO'));
     if (cloud348Enabled) AURA_DEV_WRITE('[CLOUD348] begin engine='+zooMode+' cache=miss; source-priority=legacy; mode=shadow');
     AURA_DEV_WRITE('[ZOO283] modalita='+zooMode+'; strictLossless='+strictLossless+'; toggleTigro='+toggle('tigroHQ',true)+'; selezione motore=Colibri se attivo, altrimenti Whale se attivo, altrimenti Tigro');
     AURA_DEV_WRITE('[ZOO283] '+zooMode+' priorita HQ: Qobuz personale > Qobuz Eclipse > Qobuz Aura > Tidal Aura > Deezer FLAC > NetEase FLAC > fallback');
@@ -4786,7 +4790,7 @@ return {
       if(raced.supported){
         // Whale alone may descend to compressed sources, but only after the
         // HQ race has returned empty and there is enough time before Spotify.
-        if(!raced.out && !strictLossless && (zooMode==='WHALE' || hostAllowLossy===true) && Date.now()-t0<4900){
+        if(!raced.out && !strictLossless && (zooMode==='WHALE' || hostAllowLossy===true) && Date.now()-t0<8500){
           AURA_DEV_WRITE('[WHALE427] lossy-race admitted elapsed_ms='+(Date.now()-t0)+' window_ms=6500 nominal_ms=10000');
           try{
             raced.out=myspoti.sources.race('audio-source',track,['eco_netease','eco_jio','eco_ricky']);
